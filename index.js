@@ -2,19 +2,18 @@ require('dotenv').config();
 const { Client, GatewayIntentBits, AttachmentBuilder, PermissionFlagsBits } = require('discord.js');
 const { createCanvas } = require('canvas');
 const express = require('express');
+const { registerHudRoutes } = require('./src/hudServer');
+const { handlePollInteraction, syncPollMessageInDiscord } = require('./src/pollDiscord');
+const pollStore = require('./src/pollStore');
 
 // =========================================================
-// FACHADA PARA RENDER (Express)
+// FACHADA PARA RENDER + HUD LOCAL (Express)
 // =========================================================
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.get('/', (req, res) => {
     res.send('Sigo aquí, desgraciadamente. El bot está vivo.');
-});
-
-app.listen(PORT, () => {
-    console.log(`Servidor web abierto en el puerto ${PORT}. Listo para Render.`);
 });
 
 // =========================================================
@@ -272,9 +271,17 @@ function layoutQuoteLines(ctx, text, maxWidth, maxHeight) {
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMembers,
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.MessageContent
     ]
+});
+
+registerHudRoutes(app, client);
+
+app.listen(PORT, () => {
+    console.log(`Servidor web abierto en el puerto ${PORT}. Listo para Render.`);
+    console.log(`🕵️ HUD Secreto de Benito (solo local): http://localhost:${PORT}/hud`);
 });
 
 client.on('ready', async () => {
@@ -349,12 +356,31 @@ client.on('ready', async () => {
         ]);
 
         console.log('Comandos registrados con éxito.');
+
+        const openPolls = pollStore.listPolls().filter(p => p.status === 'open' && p.messageId);
+        for (const p of openPolls) {
+            await syncPollMessageInDiscord(client, p.id).catch(err =>
+                console.warn(`No se pudo sincronizar encuesta activa ${p.id}:`, err.message)
+            );
+        }
+        if (openPolls.length > 0) {
+            console.log(`Encuestas activas actualizadas en Discord: ${openPolls.length}`);
+        }
     } catch (error) {
         console.error('Error registrando los comandos:', error);
     }
 });
 
 client.on('interactionCreate', async interaction => {
+    if (interaction.isStringSelectMenu() || interaction.isButton()) {
+        try {
+            await handlePollInteraction(interaction);
+        } catch (error) {
+            console.error('Error procesando voto de encuesta:', error);
+        }
+        return;
+    }
+
     if (!interaction.isChatInputCommand()) return;
 
     const { commandName } = interaction;

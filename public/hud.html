@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Benny's Awards — HUD Secreto de Benito</title>
+    <link rel="stylesheet" href="/hud-static/hud.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="trophy">🏆</span>
+            <div>
+                <h1>Benny's Awards — HUD Local</h1>
+                <p class="subtitle">Panel confidencial de encuestas y participación • Solo visible en tu PC</p>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <label class="toggle-label" title="Actualiza automáticamente los votos cada 5 segundos">
+                <input type="checkbox" id="autoRefreshToggle" checked />
+                <span>En vivo (5s)</span>
+            </label>
+            <div id="botStatusBadge" class="status-badge offline">Conectando con Benito...</div>
+            <button id="newPollBtn" class="btn btn-primary">+ Nueva Encuesta</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Categorías / Encuestas</h2>
+                <div class="filter-tabs" id="filterTabs">
+                    <button class="tab active" data-filter="all">Todas</button>
+                    <button class="tab" data-filter="open">Abiertas</button>
+                    <button class="tab" data-filter="draft">Borradores</button>
+                    <button class="tab" data-filter="closed">Cerradas</button>
+                </div>
+            </div>
+            <div id="pollList" class="poll-list">
+                <div class="empty-small">Cargando encuestas...</div>
+            </div>
+        </aside>
+
+        <main class="main-panel" id="mainPanel">
+            <div class="empty-state">
+                <div class="empty-icon">🕵️</div>
+                <h2>Panel Secreto de Benito</h2>
+                <p>Selecciona una encuesta a la izquierda para espiar los votos en tiempo real o crea una nueva categoría para los Benny's Awards.</p>
+                <button class="btn btn-primary" id="emptyNewPollBtn">+ Crear primera encuesta</button>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="/hud-static/hud.js"></script>
+</body>
+</html>
